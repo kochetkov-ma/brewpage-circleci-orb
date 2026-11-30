@@ -59,3 +59,7 @@ circleci orb validate orb.yml
 ## License
 
 MIT
+
+---
+
+Also by the author: [Yasna](https://yasna.bot) - a personal AI assistant for work and family in Telegram and MAX.
