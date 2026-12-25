@@ -55,6 +55,7 @@ circleci orb validate orb.yml
 
 - [brewpage.app](https://brewpage.app), [API guide for agents](https://brewpage.app/llms.txt), [OpenAPI docs](https://kochetkov-ma.github.io/brewpage-openapi/)
 - [Publish to BrewPage GitHub Action](https://github.com/kochetkov-ma/brewpage-action)
+- [brewpage-templates](https://github.com/kochetkov-ma/brewpage-templates): code of the 27 official templates, one HTML file each, such as games, forms, polls and planners that save what visitors enter
 
 ## License
 
