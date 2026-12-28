@@ -39,8 +39,10 @@ parameters:
     description: Name of the env var holding an access password (optional).
   show_manage_url:
     type: boolean
-    default: true
-    description: Print the private manage link (edit/delete) in the log; turn off for public projects.
+    default: false
+    description: >
+      Print the private manage link in the log (anyone who has it can edit or delete).
+      Off by default, the log only says that the link exists; to manage publications without printing it, use an owner token.
   api_url:
     type: string
     default: https://brewpage.app
@@ -65,8 +67,9 @@ steps:
         BREWPAGE_OWNER_TOKEN_VAR: << parameters.owner_token >>
         BREWPAGE_PASSWORD_VAR: << parameters.password >>
         BREWPAGE_SHOW_MANAGE_URL: << parameters.show_manage_url >>
+        BREWPAGE_SHOW_MANAGE_OPTION: show_manage_url
         BREWPAGE_API_URL: << parameters.api_url >>
-        BREWPAGE_CLIENT: brewpage-circleci-orb/1.0.0
+        BREWPAGE_CLIENT: brewpage-circleci-orb/1.1.0
         BREWPAGE_OUTPUT_FILE: /tmp/brewpage-output.env
       command: <<include(scripts/publish.sh)>>
   - run:

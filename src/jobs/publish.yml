@@ -43,8 +43,10 @@ parameters:
     description: Name of the env var holding an access password (optional).
   show_manage_url:
     type: boolean
-    default: true
-    description: Print the private manage link (edit/delete) in the log; turn off for public projects.
+    default: false
+    description: >
+      Print the private manage link in the log (anyone who has it can edit or delete).
+      Off by default, the log only says that the link exists; to manage publications without printing it, use an owner token.
 
 steps:
   - attach_workspace:

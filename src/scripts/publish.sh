@@ -96,7 +96,7 @@ bp_main() (
   [ -z "$token" ] || printf 'X-Owner-Token: %s\n' "$token" >> "$tmp/headers"
   [ -z "$password" ] || printf 'X-Password: %s\n' "$password" >> "$tmp/headers"
 
-  set -- -sS -X POST -o "$tmp/body" -D "$tmp/resp-headers" -w '%{http_code}' \
+  set -- -sS --connect-timeout 10 --max-time 300 -X POST -o "$tmp/body" -D "$tmp/resp-headers" -w '%{http_code}' \
     -A "$client (+https://brewpage.app)" -H 'Accept: application/json' -H "@$tmp/headers"
   if [ "$kind" = file ]; then
     endpoint=files
@@ -117,10 +117,22 @@ bp_main() (
   [ -z "$query" ] || url="$url?$query"
 
   printf 'brewpage: publishing %s (%s) to %s\n' "$path" "$kind" "$base"
-  if ! code=$(curl "$@" "$url"); then
-    bp_err "request to $base failed"
-    exit 1
-  fi
+  rc=0
+  code=$(curl "$@" "$url") || rc=$?
+  case $rc in
+    0) ;;
+    5 | 6 | 7)
+      bp_err "could not connect to $base (curl exit $rc); nothing was sent, so nothing was published"
+      exit 1
+      ;;
+    *)
+      reason="failed (curl exit $rc)"
+      [ "$rc" -ne 28 ] || reason='timed out (limits: 10 s to connect, 300 s in total)'
+      bp_err "request to $base $reason"
+      bp_err "it may already be published: check before you run this again, a second run can publish it twice"
+      exit 1
+      ;;
+  esac
 
   case $code in
     2??) ;;
@@ -141,8 +153,12 @@ bp_main() (
   manage=$(bp_field "$tmp/body" manageUrl)
   [ -n "$link" ] || { bp_err "answer has no link"; exit 1; }
   printf 'brewpage: link: %s\n' "$link"
-  if [ "${BREWPAGE_SHOW_MANAGE_URL:-true}" = true ] && [ -n "$manage" ]; then
-    printf 'brewpage: manage link (private: anyone who has it can edit or delete): %s\n' "$manage"
+  if [ -n "$manage" ]; then
+    # Some CI services render a true option as 1.
+    case ${BREWPAGE_SHOW_MANAGE_URL:-false} in
+      true | 1) printf 'brewpage: manage link (private: anyone who has it can edit or delete): %s\n' "$manage" ;;
+      *) printf 'brewpage: manage link: not printed (private: anyone who has it can edit or delete); to get one, set %s to true or publish with an owner token\n' "${BREWPAGE_SHOW_MANAGE_OPTION:-show-manage-url}" ;;
+    esac
   fi
   printf 'brewpage: expires: %s\n' "$(bp_field "$tmp/body" expiresAt)"
   bp_notices "$tmp/body"

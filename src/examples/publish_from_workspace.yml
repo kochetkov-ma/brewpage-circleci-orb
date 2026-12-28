@@ -4,7 +4,7 @@ description: >
 usage:
   version: 2.1
   orbs:
-    brewpage: brewpage/publish@1.0.0
+    brewpage: brewpage/publish@1.1.0
   jobs:
     build-docs:
       docker:
