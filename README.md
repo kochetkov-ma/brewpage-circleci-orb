@@ -11,7 +11,7 @@ Publish an HTML test report after the tests, even when they fail:
 ```yaml
 version: 2.1
 orbs:
-  brewpage: brewpage/publish@1.0.0
+  brewpage: brewpage/publish@1.1.0
 jobs:
   test:
     docker:
@@ -38,7 +38,7 @@ The `publish` command prints the link and exports `BREWPAGE_LINK`, `BREWPAGE_ID`
 | `entry` | empty | Site entry file (default `index.html`). |
 | `owner_token` | `BREWPAGE_OWNER_TOKEN` | Name of the env var with your owner token (optional): keeps all publications under one owner you can manage at [account.brewpage.app](https://account.brewpage.app). Mint one with `curl -fsS https://brewpage.app/api/owner-token` and store it in a context or project env var. |
 | `password` | `BREWPAGE_PASSWORD` | Name of the env var with an access password (optional, at least 4 characters). |
-| `show_manage_url` | `true` | Print the private manage link (anyone who has it can edit or delete). Set `false` for public projects. |
+| `show_manage_url` | `false` | Print the private manage link in the log (anyone who has it can edit or delete). Off by default, the log only says that the link exists; to manage publications without printing it, use an owner token. |
 | `api_url` | `https://brewpage.app` | BrewPage base URL. |
 | `when` | `always` | `always`, `on_success` or `on_fail` (command only). |
 
